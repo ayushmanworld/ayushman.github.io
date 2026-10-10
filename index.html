@@ -1706,8 +1706,12 @@ body.lang-ar{font-family:"Noto Naskh Arabic","Poppins",sans-serif;direction:rtl}
 <button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" title="Back to top"
   style="display:none;position:fixed;bottom:100px;left:28px;z-index:299;width:42px;height:42px;border-radius:50%;background:var(--pb);color:#fff;border:none;font-size:1.1rem;cursor:pointer;box-shadow:0 4px 16px rgba(13,71,161,.4);transition:all .2s;font-family:Poppins,sans-serif">↑</button>
 
+
 <script>
-// ═══ AYUSHMAN WORLD — COMPLETE JAVASCRIPT ═══════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════
+// AYUSHMAN WORLD — MASTER JAVASCRIPT (Single block, all global scope)
+// Fixed: video onclick, checkSigns scope, duplicate functions, all bugs
+// ═══════════════════════════════════════════════════════════════════════════
 
 const RESS=[
   // ── THERAPY CENTRES ────────────────────────────────────────────────
@@ -2335,108 +2339,150 @@ let curLang='en';
 ['te','kn','bn','mr','ml','pa','de','pt','ar','ja','zh','ko','ru','sw','it'].forEach(l=>{if(!I18N[l])I18N[l]=I18N.en;});
 ['ta','te','kn','bn','mr','ml','pa','es','fr','de','pt','ar','ja','zh','ko','ru','sw','it'].forEach(l=>{if(!GDATA[l])GDATA[l]=GDATA.en;});
 
+// ── GUIDES ─────────────────────────────────────────────────────────────────
 function renderGuides(){
-  const grid=document.getElementById('guidesGrid');
+  var grid=document.getElementById('guidesGrid');
   if(!grid)return;
-  const gs=GDATA[curLang]||GDATA.en;
-  grid.innerHTML=gs.map((g,i)=>{
-    const steps=g.steps.map((s,n)=>'<div class="gstep"><div class="gsn">'+(n+1)+'</div><div>'+s+'</div></div>').join('');
-    return '<div class="gc" id="gc'+i+'" onclick="togGuide('+i+')" tabindex="0" role="button" aria-expanded="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togGuide('+i+')}">'
-      +'<div class="ge">'+g.em+'</div>'
-      +'<div class="gt2">'+g.title+'</div>'
-      +'<div class="gs2">'+g.short+' — click to expand</div>'
-      +'<div class="gsteps" id="gs'+i+'">'+steps+'</div>'
-      +'</div>';
-  }).join('');
+  var gs=GDATA[curLang]||GDATA.en;
+  var html='';
+  for(var i=0;i<gs.length;i++){
+    var g=gs[i];
+    var steps='';
+    for(var n=0;n<g.steps.length;n++){
+      steps+='<div class="gstep"><div class="gsn">'+(n+1)+'</div><div>'+g.steps[n]+'</div></div>';
+    }
+    html+='<div class="gc" id="gc'+i+'" onclick="togGuide('+i+')" tabindex="0" role="button" aria-expanded="false">';
+    html+='<div class="ge">'+g.em+'</div>';
+    html+='<div class="gt2">'+g.title+'</div>';
+    html+='<div class="gs2">'+g.short+' — click to expand</div>';
+    html+='<div class="gsteps" id="gs'+i+'">'+steps+'</div>';
+    html+='</div>';
+  }
+  grid.innerHTML=html;
 }
 function togGuide(i){
-  const s=document.getElementById('gs'+i),c=document.getElementById('gc'+i);
-  const o=s.classList.toggle('gopen');c.setAttribute('aria-expanded',o);
+  var s=document.getElementById('gs'+i);
+  var c=document.getElementById('gc'+i);
+  var o=s.classList.toggle('gopen');
+  c.setAttribute('aria-expanded',o);
 }
 
-// ── RESOURCES ─────────────────────────────────────────────────────────────
-let rCat='all';
+// ── RESOURCES ──────────────────────────────────────────────────────────────
+var rCat='all';
 function filterRes(cat,btn){
   if(cat){
     rCat=cat;
-    document.querySelectorAll('#resTabs .tp').forEach(b=>b.classList.remove('on'));
-    if(btn)btn.classList.add('on');
+    var tabs=document.querySelectorAll('#resTabs .tp');
+    for(var i=0;i<tabs.length;i++) tabs[i].classList.remove('on');
+    if(btn) btn.classList.add('on');
   }
-  const sr=(document.getElementById('rsearch').value||'').toLowerCase().trim();
-  const st=document.getElementById('rstate').value;
-  const data=RESS.filter(r=>{
-    if(rCat!=='all'&&r.cat!==rCat)return false;
-    if(st&&r.state!==st&&r.state!=='Pan India'&&r.city!==st)return false;
+  var searchEl=document.getElementById('rsearch');
+  var stateEl=document.getElementById('rstate');
+  var sr=searchEl?(searchEl.value||'').toLowerCase().trim():'';
+  var st=stateEl?stateEl.value:'';
+  var data=RESS.filter(function(r){
+    if(rCat!=='all'&&r.cat!==rCat) return false;
+    if(st&&r.state!==st&&r.city!==st&&r.state!=='Pan India') return false;
     if(sr){
-      const hay=(r.name+' '+r.city+' '+(r.state||'')+' '+r.desc+' '+r.tags.join(' ')).toLowerCase();
-      if(!hay.includes(sr))return false;
+      var hay=(r.name+' '+r.city+' '+(r.state||'')+' '+r.desc+' '+r.tags.join(' ')).toLowerCase();
+      if(hay.indexOf(sr)===-1) return false;
     }
     return true;
   });
-  const grid=document.getElementById('resGrid');
-  const empty=document.getElementById('resEmpty');
-  if(!data.length){grid.innerHTML='';empty.style.display='block';return;}
-  empty.style.display='none';
-  // Fix: NO nested template literals - use string concatenation
-  grid.innerHTML=data.map(r=>{
-    let html='<div class="rc">';
-    html+='<div class="rh"><div class="ri" style="background:'+r.ibg+';color:'+r.icol+'">'+r.icon+'</div>';
-    html+='<div style="flex:1;min-width:0"><div class="rn">'+r.name+'</div>';
-    html+='<div class="rt">'+r.type+(r.city?' · '+r.city:'')+'</div></div></div>';
-    html+='<div class="rdesc">'+r.desc+'</div>';
-    html+='<div class="rmeta">';
-    if(r.address)html+='<div class="rmeta-row"><span>📍</span><span>'+r.address+'</span></div>';
-    if(r.fees)html+='<div class="rmeta-row"><strong>💰 Fees:</strong><span>'+r.fees+'</span></div>';
-    if(r.timing)html+='<div class="rmeta-row"><span>🕐</span><span>'+r.timing+'</span></div>';
-    html+='</div>';
-    html+='<div class="rtags">'+r.tags.map(t=>'<span class="rtag">'+t+'</span>').join('')+'</div>';
-    html+='<div class="ract">';
-    if(r.web)html+='<a href="'+r.web+'" target="_blank" rel="noopener" class="ra-v">🌐 Visit</a>';
-    if(r.phone)html+='<a href="tel:'+r.phone+'" class="ra-c">📞 '+r.phone+'</a>';
-    if(r.email)html+='<a href="mailto:'+r.email+'" class="ra-e">✉️ Email</a>';
-    if(r.maps&&r.maps!=='')html+='<a href="'+r.maps+'" target="_blank" rel="noopener" class="ra-m">🗺️ Map</a>';
-    html+='</div></div>';
-    return html;
-  }).join('');
-}
-
-// ── VIDEOS ────────────────────────────────────────────────────────────────
-let vCat='all',vLang='all';
-function renderVideos(){
-  const data=VIDS2.filter(v=>(vCat==='all'||v.cat===vCat)&&(vLang==='all'||v.lang===vLang));
-  const grid=document.getElementById('videoGrid');
-  if(!grid)return;
+  var grid=document.getElementById('resGrid');
+  var empty=document.getElementById('resEmpty');
+  if(!grid) return;
   if(!data.length){
-    grid.innerHTML='<div class="vno">No videos match this filter. Try "All".</div>';
+    grid.innerHTML='';
+    if(empty) empty.style.display='block';
     return;
   }
-  // Fix: NO nested template literals
-  grid.innerHTML=data.map(v=>{
-    let html='<div class="vcard" onclick="playVM('https://www.youtube.com/embed/'+v.id+'?autoplay=1')" tabindex="0" onkeydown="if(event.key==='Enter')playVM('https://www.youtube.com/embed/'+v.id+'?autoplay=1')">';
+  if(empty) empty.style.display='none';
+  var html='';
+  for(var i=0;i<data.length;i++){
+    var r=data[i];
+    html+='<div class="rc">';
+    html+='<div class="rh"><div class="ri" style="background:'+r.ibg+';color:'+r.icol+'">'+r.icon+'</div>';
+    html+='<div style="flex:1;min-width:0"><div class="rn">'+r.name+'</div>';
+    html+='<div class="rt">'+r.type+(r.city?' &middot; '+r.city:'')+'</div></div></div>';
+    html+='<div class="rdesc">'+r.desc+'</div>';
+    html+='<div class="rmeta">';
+    if(r.address) html+='<div class="rmeta-row"><span>📍</span><span>'+r.address+'</span></div>';
+    if(r.fees) html+='<div class="rmeta-row"><strong>💰 Fees:</strong><span>'+r.fees+'</span></div>';
+    if(r.timing) html+='<div class="rmeta-row"><span>🕐</span><span>'+r.timing+'</span></div>';
+    html+='</div>';
+    html+='<div class="rtags">';
+    for(var t=0;t<r.tags.length;t++) html+='<span class="rtag">'+r.tags[t]+'</span>';
+    html+='</div>';
+    html+='<div class="ract">';
+    if(r.web) html+='<a href="'+r.web+'" target="_blank" rel="noopener" class="ra-v">🌐 Visit</a>';
+    if(r.phone) html+='<a href="tel:'+r.phone+'" class="ra-c">📞 '+r.phone+'</a>';
+    if(r.email) html+='<a href="mailto:'+r.email+'" class="ra-e">✉️ Email</a>';
+    if(r.maps&&r.maps!=='') html+='<a href="'+r.maps+'" target="_blank" rel="noopener" class="ra-m">🗺️ Map</a>';
+    html+='</div></div>';
+  }
+  grid.innerHTML=html;
+}
+
+// ── VIDEOS ──────────────────────────────────────────────────────────────────
+var vCat='all', vLang='all';
+function renderVideos(){
+  var data=VIDS2.filter(function(v){
+    return (vCat==='all'||v.cat===vCat)&&(vLang==='all'||v.lang===vLang);
+  });
+  var grid=document.getElementById('videoGrid');
+  if(!grid) return;
+  if(!data.length){
+    grid.innerHTML='<div class="vno">No videos match this filter. Try selecting All.</div>';
+    return;
+  }
+  var html='';
+  for(var i=0;i<data.length;i++){
+    var v=data[i];
+    var embedUrl='https://www.youtube.com/embed/'+v.id+'?autoplay=1';
+    var thumbUrl='https://img.youtube.com/vi/'+v.id+'/hqdefault.jpg';
+    var langLabel=v.lang.charAt(0).toUpperCase()+v.lang.slice(1);
+    // IMPORTANT: use data-url attribute to avoid quote escaping issues in onclick
+    html+='<div class="vcard" data-url="'+embedUrl+'" tabindex="0" role="button" aria-label="Play: '+v.title+'">';
     html+='<div class="vthumb">';
-    html+='<img src="https://img.youtube.com/vi/'+v.id+'/hqdefault.jpg" alt="'+v.title+'" loading="lazy">';
-    html+='<div class="vplay"><div class="vpbtn"></div></div>';
+    html+='<img src="'+thumbUrl+'" alt="'+v.title+'" loading="lazy" onerror="this.src=\'https://img.youtube.com/vi/'+v.id+'/mqdefault.jpg\'">';
+    html+='<div class="vplay" aria-hidden="true"><div class="vpbtn"></div></div>';
     html+='<div class="vdur">'+v.dur+'</div>';
-    html+='<span class="vlbadge">'+v.lang.charAt(0).toUpperCase()+v.lang.slice(1)+'</span>';
-    html+='</div><div class="vinfo">';
+    html+='<span class="vlbadge">'+langLabel+'</span>';
+    html+='</div>';
+    html+='<div class="vinfo">';
     html+='<div class="vcat">'+v.cat+'</div>';
     html+='<div class="vtitle">'+v.title+'</div>';
     html+='<div class="vsrc">📺 '+v.src+'</div>';
-    html+='<div class="vtags">'+v.tags.map(t=>'<span class="vtag">'+t+'</span>').join('')+'</div>';
-    html+='</div></div>';
-    return html;
-  }).join('');
+    html+='<div class="vtags">';
+    for(var t=0;t<v.tags.length;t++) html+='<span class="vtag">'+v.tags[t]+'</span>';
+    html+='</div></div></div>';
+  }
+  grid.innerHTML=html;
+  // Attach click via event delegation (avoids onclick attribute quote issues)
+  grid.onclick=function(e){
+    var card=e.target.closest('.vcard');
+    if(card&&card.getAttribute('data-url')) playVM(card.getAttribute('data-url'));
+  };
+  grid.onkeydown=function(e){
+    if(e.key==='Enter'||e.key===' '){
+      var card=e.target.closest('.vcard');
+      if(card&&card.getAttribute('data-url')) playVM(card.getAttribute('data-url'));
+    }
+  };
 }
 function filterVids(cat,btn){
   vCat=cat;
-  document.querySelectorAll('#vidCats .vp').forEach(b=>b.classList.remove('on'));
-  if(btn)btn.classList.add('on');
+  var btns=document.querySelectorAll('#vidCats .vp');
+  for(var i=0;i<btns.length;i++) btns[i].classList.remove('on');
+  if(btn) btn.classList.add('on');
   renderVideos();
 }
 function filterVidLang(lang,btn){
   vLang=lang;
-  document.querySelectorAll('#vidLangs .vp').forEach(b=>b.classList.remove('on'));
-  if(btn)btn.classList.add('on');
+  var btns=document.querySelectorAll('#vidLangs .vp');
+  for(var i=0;i<btns.length;i++) btns[i].classList.remove('on');
+  if(btn) btn.classList.add('on');
   renderVideos();
 }
 function playVM(url){
@@ -2449,834 +2495,448 @@ function closeVM(){
   document.getElementById('vframe').src='';
   document.body.style.overflow='';
 }
-document.getElementById('vmodal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeVM();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVM();});
 
-// ── STUDY FILTER ──────────────────────────────────────────────────────────
+// ── STUDY FILTER ─────────────────────────────────────────────────────────
 function filterStudies(cat,btn){
-  document.querySelectorAll('#studyFilters .spill').forEach(b=>b.classList.remove('on'));
-  if(btn)btn.classList.add('on');
-  document.querySelectorAll('#studiesGrid .scard').forEach(c=>{
-    c.style.display=(cat==='all'||c.getAttribute('data-scat')===cat)?'block':'none';
-  });
+  var btns=document.querySelectorAll('#studyFilters .spill');
+  for(var i=0;i<btns.length;i++) btns[i].classList.remove('on');
+  if(btn) btn.classList.add('on');
+  var cards=document.querySelectorAll('#studiesGrid .scard');
+  for(var i=0;i<cards.length;i++){
+    cards[i].style.display=(cat==='all'||cards[i].getAttribute('data-scat')===cat)?'':'none';
+  }
 }
 
 // ── PARENT HUB TABS ───────────────────────────────────────────────────────
 function swTab(id){
-  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.ppanel').forEach(p=>p.classList.remove('active'));
-  const idx={videos:0,learning:1,research:2,practices:3}[id];
-  if(idx!==undefined)document.querySelectorAll('.ptab')[idx].classList.add('active');
-  const panel=document.getElementById('tab-'+id);
-  if(panel)panel.classList.add('active');
-  if(id==='videos')renderVideos();
+  var tabs=document.querySelectorAll('.ptab');
+  var panels=document.querySelectorAll('.ppanel');
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.remove('active');
+  for(var i=0;i<panels.length;i++) panels[i].classList.remove('active');
+  var map={videos:0,learning:1,research:2,practices:3};
+  if(map[id]!==undefined&&tabs[map[id]]) tabs[map[id]].classList.add('active');
+  var panel=document.getElementById('tab-'+id);
+  if(panel) panel.classList.add('active');
+  if(id==='videos') renderVideos();
 }
 
-// ── NAV SCROLL + HAMBURGER ────────────────────────────────────────────────
-window.addEventListener('scroll',()=>{
-  document.getElementById('navbar').classList.toggle('scrolled',scrollY>60);
-},{passive:true});
-document.getElementById('hbg').addEventListener('click',()=>{
-  const n=document.getElementById('navLinks'),b=document.getElementById('hbg');
-  const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);
-});
-document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{
-  document.getElementById('navLinks').classList.remove('open');
-}));
-
-// ── DONATE ────────────────────────────────────────────────────────────────
-function selAmt(a,btn){
-  document.querySelectorAll('.dam').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  document.getElementById('customAmt').value='';
-}
-
-// ── CONTACT ───────────────────────────────────────────────────────────────
-function doContact(e){
-  e.preventDefault();
-  alert('Thank you for reaching out!\n\nWe will respond within 24 hours.\nFor urgent support: +91 82800 56665');
-  return false;
-}
-
-// ── REGISTRATION ──────────────────────────────────────────────────────────
-let regStep=1, orgType='';
-function selOrgType(btn,type){
-  document.querySelectorAll('.rts-btn').forEach(b=>b.classList.remove('sel'));
-  btn.classList.add('sel');
-  orgType=type;
-  document.getElementById('regOrgType').value=type;
-}
-function regNav(dir){
-  const newStep=regStep+dir;
-  if(newStep<1||newStep>3)return;
-  if(dir>0&&!valRegStep(regStep))return;
-  document.getElementById('rstep'+regStep).classList.remove('active');
-  regStep=newStep;
-  document.getElementById('rstep'+regStep).classList.add('active');
-  updRegProg();
-}
-function valRegStep(s){
-  if(s===1){
-    if(!orgType){alert('Please select your organisation type.');return false;}
-    if(!document.getElementById('regName').value.trim()){alert('Please enter organisation name.');return false;}
-    if(!document.getElementById('regCity').value.trim()){alert('Please enter city.');return false;}
-    if(!document.getElementById('regState').value){alert('Please select state.');return false;}
+// ── LANGUAGE ─────────────────────────────────────────────────────────────
+function setLang(l){
+  curLang=l;
+  var t=I18N[l]||I18N.en;
+  var els=document.querySelectorAll('[data-i18n]');
+  for(var i=0;i<els.length;i++){
+    var k=els[i].getAttribute('data-i18n');
+    if(t[k]) els[i].textContent=t[k];
   }
-  if(s===2){
-    if(!document.getElementById('regServices').value.trim()){alert('Please describe your services.');return false;}
-    if(!document.getElementById('regDesc').value.trim()){alert('Please provide a description.');return false;}
+  var m=LMETA[l]||{f:'🌐',n:l};
+  var flagEl=document.getElementById('cFlag');
+  var langEl=document.getElementById('cLang');
+  if(flagEl) flagEl.textContent=m.f;
+  if(langEl) langEl.textContent=m.n;
+  var btns=document.querySelectorAll('#ldrop button[data-lang]');
+  for(var i=0;i<btns.length;i++){
+    btns[i].classList.toggle('lsel',btns[i].getAttribute('data-lang')===l);
   }
-  return true;
-}
-function updRegProg(){
-  for(let i=1;i<=3;i++){
-    const s=document.getElementById('rps'+i),l=document.getElementById('rpl'+i);
-    if(i<regStep){s.className='rps done';if(l)l.className='rpl done';}
-    else if(i===regStep){s.className='rps cur';}
-    else{s.className='rps';if(l)l.className='rpl';}
-  }
-  document.getElementById('regBack').style.display=regStep>1?'inline-flex':'none';
-  document.getElementById('regNext').style.display=regStep<3?'inline-flex':'none';
-  document.getElementById('regSubmit').style.display=regStep===3?'inline-flex':'none';
-}
-function doSubmitReg(){
-  if(!valRegStep(3))return;
-  const c=document.getElementById('regContact').value.trim();
-  const ph=document.getElementById('regPhone').value.trim();
-  const em=document.getElementById('regEmail').value.trim();
-  const consent=document.getElementById('regConsent').checked;
-  if(!c){alert('Please enter contact person name.');return;}
-  if(!ph){alert('Please enter phone number.');return;}
-  if(!em){alert('Please enter email address.');return;}
-  if(!consent){alert('Please confirm the consent checkbox.');return;}
-  const data={
-    timestamp:new Date().toISOString(),status:'PENDING_REVIEW',
-    orgType:orgType,
-    orgName:document.getElementById('regName').value,
-    city:document.getElementById('regCity').value,
-    state:document.getElementById('regState').value,
-    address:document.getElementById('regAddr').value,
-    services:document.getElementById('regServices').value,
-    description:document.getElementById('regDesc').value,
-    fees:document.getElementById('regFees').value,
-    timing:document.getElementById('regTiming').value,
-    contact:c,phone:ph,email:em,
-    website:document.getElementById('regWeb').value,
-    maps:document.getElementById('regMaps').value,
-  };
-  // Email fallback (mailto)
-  const subj=encodeURIComponent('New Registration: '+data.orgName+' ['+data.orgType+']');
-  const body=encodeURIComponent('NEW AYUSHMAN WORLD REGISTRATION\n\n'+Object.entries(data).map(([k,v])=>k+': '+v).join('\n'));
-  window.open('mailto:ayushmans@outlook.in?subject='+subj+'&body='+body);
-  // Show success
-  document.getElementById('rstep3').classList.remove('active');
-  document.getElementById('rstep-ok').classList.add('active');
-  document.getElementById('regNavBtns').style.display='none';
+  var isRTL=(l==='ar');
+  document.documentElement.setAttribute('dir',isRTL?'rtl':'ltr');
+  document.body.style.direction=isRTL?'rtl':'ltr';
+  document.body.className='lang-'+l;
+  var drop=document.getElementById('ldrop');
+  var trig=document.getElementById('ltrig');
+  if(drop) drop.classList.remove('open');
+  if(trig) trig.setAttribute('aria-expanded','false');
+  renderGuides();
 }
 
-// ── AI CHATBOT ────────────────────────────────────────────────────────────
-let chatOpen=false, curAI='auto', chatHist=[];
-const PROXY_URL=window.AYUSHMAN_PROXY||'/api/chat';
+// ── EARLY SIGNS CHECKER ──────────────────────────────────────────────────
+function checkSigns(){
+  var checks=document.querySelectorAll('.sign-check');
+  var n=0;
+  for(var i=0;i<checks.length;i++) if(checks[i].checked) n++;
+  var res=document.getElementById('signResult');
+  if(!res) return;
+  res.style.display='block';
+  if(n===0){
+    res.style.background='#E8F5E9';
+    res.style.border='1.5px solid #43A047';
+    res.innerHTML='<strong style="color:#2E7D32">✅ No concerns noted</strong><br>Continue monitoring your child\'s development and attend regular paediatric check-ups. You\'re doing great!';
+  } else if(n<=2){
+    res.style.background='#FFF3E0';
+    res.style.border='1.5px solid #E65100';
+    res.innerHTML='<strong style="color:#E65100">⚠️ '+n+' concern(s) noted</strong><br>Some signs are present. Mention these at your next paediatrician visit. Early observation is valuable.';
+  } else if(n<=4){
+    res.style.background='#FFF8E1';
+    res.style.border='1.5px solid #F9A825';
+    res.innerHTML='<strong style="color:#E65100">⚠️ '+n+' concerns noted — seek evaluation soon</strong><br>Multiple signs present. We recommend booking a developmental paediatrician in the next few weeks.<br><br><a href="#find-help" onclick="filterRes(\'hospital\',null)" style="color:var(--pb);font-weight:700">Find hospital near you →</a>';
+  } else {
+    res.style.background='#FFEBEE';
+    res.style.border='1.5px solid #E53935';
+    res.innerHTML='<strong style="color:#C62828">🔴 '+n+' signs noted — seek evaluation urgently</strong><br>Multiple signs are present. We strongly recommend a developmental paediatrician or NIMHANS evaluation as soon as possible.<br><br>📞 <a href="tel:+918280056665" style="color:var(--pb);font-weight:700">Call Ayushman World: +91 82800 56665</a><br>🏥 <a href="#find-help" style="color:var(--pb);font-weight:700" onclick="filterRes(\'hospital\',null)">Find nearest hospital →</a><br>📞 <a href="tel:08046110007" style="color:var(--pb);font-weight:700">NIMHANS: 080-46110007</a>';
+  }
+}
+
+// ── CHATBOT ───────────────────────────────────────────────────────────────
+var chatOpen=false, curAI='auto', chatHist=[];
+var PROXY_URL=window.AYUSHMAN_PROXY||'/api/chat';
 
 function toggleChat(){
   chatOpen=!chatOpen;
-  const w=document.getElementById('cwin'),b=document.getElementById('cfab');
-  w.classList.toggle('open',chatOpen);
-  b.setAttribute('aria-expanded',chatOpen);
+  var w=document.getElementById('cwin');
+  var b=document.getElementById('cfab');
+  if(w) w.classList.toggle('open',chatOpen);
+  if(b) b.setAttribute('aria-expanded',chatOpen);
   if(chatOpen){
-    document.getElementById('cbadge').style.display='none';
-    document.getElementById('cinput').focus();
+    var badge=document.getElementById('cbadge');
+    var inp=document.getElementById('cinput');
+    if(badge) badge.style.display='none';
+    if(inp) inp.focus();
   }
 }
 function selAI(ai,btn){
   curAI=ai;
-  document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));
-  btn.classList.add('active');
+  var tabs=document.querySelectorAll('.ctab');
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.remove('active');
+  if(btn) btn.classList.add('active');
 }
 function askBot(q){
-  document.getElementById('cinput').value=q;
+  var inp=document.getElementById('cinput');
+  if(inp) inp.value=q;
   sendBot();
 }
 function addMsg(text,type,src){
-  const msgs=document.getElementById('cmsgs');
-  const d=document.createElement('div');
+  var msgs=document.getElementById('cmsgs');
+  if(!msgs) return null;
+  var d=document.createElement('div');
   d.className='cmsg '+type;
   d.innerHTML=text+(src?'<div class="csrc">'+src+'</div>':'');
   msgs.appendChild(d);
   msgs.scrollTop=msgs.scrollHeight;
   if(type==='user'){
-    const suggs=document.getElementById('csuggs');
-    if(suggs)suggs.style.display='none';
+    var suggs=document.getElementById('csuggs');
+    if(suggs) suggs.style.display='none';
   }
   return d;
 }
-async function sendBot(){
-  const inp=document.getElementById('cinput');
-  const q=inp.value.trim();
-  if(!q)return;
+function sendBot(){
+  var inp=document.getElementById('cinput');
+  if(!inp) return;
+  var q=inp.value.trim();
+  if(!q) return;
   inp.value='';
   addMsg(q,'user');
   chatHist.push({role:'user',content:q});
-  const thinking=addMsg('Thinking…','thinking');
-  try{
-    const resp=await fetch(PROXY_URL,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ai:curAI,messages:chatHist.slice(-10)})
-    });
-    thinking.remove();
+  var thinking=addMsg('Thinking…','thinking');
+  fetch(PROXY_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ai:curAI,messages:chatHist.slice(-10)})
+  }).then(function(resp){
+    if(thinking) thinking.remove();
     if(resp.ok){
-      const d=await resp.json();
-      if(d.error)throw new Error(d.error);
-      const src=d.source||curAI;
-      addMsg(d.text,'bot',src);
-      chatHist.push({role:'assistant',content:d.text});
+      return resp.json().then(function(d){
+        if(d.error) throw new Error(d.error);
+        var src=d.source||curAI;
+        addMsg(d.text,'bot',src);
+        chatHist.push({role:'assistant',content:d.text});
+      });
     } else {
       throw new Error('Server error '+resp.status);
     }
-  } catch(err){
-    thinking.remove();
-    // Use local fallback knowledge base
-    const fb=localKB(q);
+  }).catch(function(){
+    if(thinking) thinking.remove();
+    var fb=localKB(q);
     addMsg(fb,'bot','Ayushman Knowledge Base');
+  });
+}
+
+// ── LOCAL KNOWLEDGE BASE (works without API keys) ────────────────────────
+function localKB(q){
+  var ql=q.toLowerCase();
+  if(/udid|unique disability|disability id|card/i.test(q))
+    return '📋 <strong>UDID Card</strong> is your master key to all disability benefits.<br><br>Apply FREE at <a href="https://swavlambancard.gov.in" target="_blank" style="color:var(--pb)">swavlambancard.gov.in</a> with doctor\'s certificate + Aadhaar.<br><br>Benefits: Free transport · School reservation · ₹1.25 lakh tax deduction · Free AAC devices.';
+  if(/nimhans/i.test(q))
+    return '🏥 <strong>NIMHANS Bangalore</strong> — India\'s best govt autism resource.<br>📍 Hosur Road, Bangalore<br>📞 <a href="tel:08046110007" style="color:var(--pb)">080-46110007</a><br>💰 Subsidised OPD ₹20–₹100<br>⏰ Mon–Sat 9am–4pm<br><br>Book early — slots fill quickly.';
+  if(/non.verbal|not speak|nahi bolta|not talk|doesn\'t talk/i.test(q))
+    return '🗣️ For non-verbal children, <strong>AAC (Augmentative & Alternative Communication)</strong> is the first step.<br><br><strong>Free apps:</strong><br>• Cboard (cboard.io) — free, multilingual<br>• LetMeTalk — Android free<br><br><strong>Government:</strong> ADIP scheme provides AAC devices FREE with UDID card.<br><br>Ask specifically for a therapist with AAC experience.';
+  if(/school|admission|rpwd|right|refused/i.test(q))
+    return '⚖️ <strong>RPwD Act 2016, Section 3</strong> — No school can deny admission to a child with disability.<br><br><strong>Steps if refused:</strong><br>1. Get written refusal<br>2. File complaint with District Education Officer<br>3. Call Action for Autism: <a href="tel:01126972114" style="color:var(--pb)">011-26972114</a><br>4. Contact State Commissioner for Persons with Disabilities';
+  if(/government|scheme|adip|national trust|80dd|tax|niramaya/i.test(q))
+    return '📋 <strong>Key Government Schemes:</strong><br><br>🔑 <strong>UDID Card</strong> — swavlambancard.gov.in (free)<br>💊 <strong>ADIP</strong> — Free AAC devices, hearing aids<br>⚖️ <strong>National Trust</strong> — ₹50,000/year grants + guardianship<br>💰 <strong>Section 80DD</strong> — ₹1.25 lakh annual tax deduction<br>🏥 <strong>Niramaya</strong> — ₹1 lakh health insurance for ₹250/year';
+  if(/meltdown|tantrum|sensory|overwhelm/i.test(q))
+    return '😤 <strong>Meltdown (not a tantrum):</strong> A neurological response to overwhelm — never punish.<br><br><strong>Immediate steps:</strong><br>1. Reduce stimulation — lower lights, reduce noise<br>2. Move to quiet safe space<br>3. Use minimal words, calm voice<br>4. Give space — avoid touching unless wanted<br>5. 30–60 min quiet time after<br><br><strong>Prevention:</strong> Keep behaviour diary 2 weeks to identify triggers.';
+  if(/therapy|therapist|aba|speech|occupational|ot/i.test(q))
+    return '🧠 <strong>Finding Therapy in India:</strong><br><br>🏥 Bangalore: NIMHANS (subsidised), St John\'s CARE-ADD<br>🏥 Mumbai: Ummeed (sliding scale)<br>🏥 Delhi: Action for Autism, AIIMS<br>🏥 Chennai: Asha School<br><br>Can\'t afford therapy? Apply for <strong>National Trust grants</strong> (₹50,000/year).<br>📞 <a href="tel:+918280056665" style="color:var(--pb)">+91 82800 56665</a>';
+  if(/australia|ndis/i.test(q))
+    return '🇦🇺 <strong>Australia:</strong> autismawareness.com.au<br>NDIS: 1800 800 110 (free assessment for eligible children)';
+  if(/singapore/i.test(q))
+    return '🇸🇬 <strong>Singapore:</strong> Autism Resource Centre — autism.org.sg · +65-6415-9670<br>CHAS funding and MOE Special Education schools available.';
+  if(/uae|dubai|gulf|gcc/i.test(q))
+    return '🇦🇪 <strong>UAE:</strong> Dubai Autism Center — dubaiautismcenter.ae · +971-4-344-9221<br>Emirates Autism Society — emiratesautismsociety.org<br>Services in Arabic and English.';
+  if(/uk|nhs|england|britain/i.test(q))
+    return '🇬🇧 <strong>UK:</strong> National Autistic Society — autism.org.uk<br>Helpline: 0808 800 4104 (free)<br>NHS autism assessment via GP referral.';
+  if(/canada/i.test(q))
+    return '🇨🇦 <strong>Canada:</strong> autismcanada.org<br>IBI therapy funded by provinces. Funding varies — check autismcanada.org for your province.';
+  if(/hindi|kya hai|kaise|batao|bataiye/i.test(q))
+    return 'नमस्ते! मैं आयुष्मान वर्ल्ड का AI सहायक हूँ।<br><br>मैं इन विषयों पर मदद कर सकता हूँ:<br>🏥 थेरेपी सेंटर खोजने में<br>📋 UDID, ADIP सरकारी योजनाओं में<br>⚖️ बच्चे के स्कूल अधिकारों में<br>🗣️ AAC और बोलने में मदद में<br><br>तत्काल मदद: <a href="tel:9152987821" style="color:var(--pb)">iCall: 9152987821</a> (मुफ्त)';
+  if(/icall|helpline|crisis|urgent|help now/i.test(q))
+    return '🆘 <strong>Immediate Support Helplines:</strong><br><br>📞 <strong>iCall (free):</strong> <a href="tel:9152987821" style="color:var(--pb)">9152987821</a><br>📞 <strong>Vandrevala (24/7):</strong> <a href="tel:18602662345" style="color:var(--pb)">1860-2662-345</a><br>📞 <strong>NIMHANS:</strong> <a href="tel:08046110007" style="color:var(--pb)">080-46110007</a><br>📞 <strong>Ayushman World:</strong> <a href="tel:+918280056665" style="color:var(--pb)">+91 82800 56665</a>';
+  return '🌟 I\'m here to help with autism and ADHD support for your family.<br><br>I can assist with:<br>• Finding therapy, schools and hospitals near you<br>• Government schemes (UDID, ADIP, 80DD, National Trust)<br>• Legal rights under RPwD Act 2016<br>• Managing meltdowns and sensory issues<br>• Non-verbal communication (AAC/PECS)<br><br>📞 <a href="tel:+918280056665" style="color:var(--pb)">+91 82800 56665</a> · iCall (free): <a href="tel:9152987821" style="color:var(--pb)">9152987821</a><br><br><em>Type your question and I\'ll do my best to help!</em>';
+}
+
+// ── REGISTRATION ─────────────────────────────────────────────────────────
+var regStep=1, orgType='';
+function selOrgType(btn,type){
+  var btns=document.querySelectorAll('.rts-btn');
+  for(var i=0;i<btns.length;i++) btns[i].classList.remove('sel');
+  btn.classList.add('sel');
+  orgType=type;
+  var el=document.getElementById('regOrgType');
+  if(el) el.value=type;
+}
+function regNav(dir){
+  var newStep=regStep+dir;
+  if(newStep<1||newStep>3) return;
+  if(dir>0&&!valRegStep(regStep)) return;
+  var cur=document.getElementById('rstep'+regStep);
+  if(cur) cur.classList.remove('active');
+  regStep=newStep;
+  var next=document.getElementById('rstep'+regStep);
+  if(next) next.classList.add('active');
+  updRegProg();
+}
+function valRegStep(s){
+  if(s===1){
+    if(!orgType){alert('Please select your organisation type.');return false;}
+    var n=document.getElementById('regName');
+    if(!n||!n.value.trim()){alert('Please enter organisation name.');return false;}
+    var c=document.getElementById('regCity');
+    if(!c||!c.value.trim()){alert('Please enter city.');return false;}
+    var st=document.getElementById('regState');
+    if(!st||!st.value){alert('Please select state.');return false;}
   }
-}
-function localKB(q) {
-  const ql = q.toLowerCase();
-
-  if (/udid|unique disability|disability id/i.test(q))
-    return '📋 <strong>UDID Card</strong> is your master key to all disability benefits in India.<br><br>Apply free at <a href="https://swavlambancard.gov.in" target="_blank" style="color:var(--pb)">swavlambancard.gov.in</a> with your doctor's certificate and Aadhaar card.<br><br>Benefits include: free transport, school reservations, ₹1.25 lakh tax deduction, free AAC devices via ADIP scheme.';
-
-  if (/nimhans/i.test(q))
-    return '🏥 <strong>NIMHANS Bangalore</strong> is India's best government autism resource.<br><br>📍 Hosur Road, Bangalore<br>📞 <a href="tel:08046110007" style="color:var(--pb)">080-46110007</a><br>💰 Subsidised OPD (₹20–₹100)<br>⏰ Mon–Sat 9am–4pm<br><br>Book early — appointment slots fill quickly.';
-
-  if (/non.verbal|not speaking|nahi bolta|பேசவில்லை|మాట్లాడుట లేదు/i.test(q))
-    return '🗣️ For non-verbal children, <strong>AAC (Augmentative & Alternative Communication)</strong> is the first step.<br><br><strong>Free apps to start now:</strong><br>• Cboard — cboard.io (free, multilingual)<br>• LetMeTalk — Android free<br>• Snap Core First — free trial<br><br><strong>Government help:</strong> ADIP scheme provides AAC speech devices FREE. Apply at your district welfare office with UDID card.<br><br>Find an SLP with AAC certification — ask specifically for AAC experience.';
-
-  if (/school|admission|rpwd|rights|अधिकार/i.test(q))
-    return '⚖️ <strong>Under RPwD Act 2016, Section 3</strong> — NO school in India can deny admission to a child with disability.<br><br><strong>Steps if refused:</strong><br>1. Get written refusal from school<br>2. File complaint with District Education Officer (DEO)<br>3. Call Action for Autism legal helpline: <a href="tel:01126972114" style="color:var(--pb)">011-26972114</a><br>4. Contact State Commissioner for Persons with Disabilities<br><br>Every government school must also provide a shadow teacher under RTE Act.';
-
-  if (/government|scheme|adip|national trust|80dd|tax|niramaya/i.test(q))
-    return '📋 <strong>Key Government Schemes for Autism Families:</strong><br><br>🔑 <strong>UDID Card</strong> — Master key (free at swavlambancard.gov.in)<br>💊 <strong>ADIP Scheme</strong> — Free AAC devices, hearing aids<br>⚖️ <strong>National Trust</strong> — ₹50,000/year grants + guardianship<br>💰 <strong>Section 80DD</strong> — ₹1.25 lakh annual tax deduction<br>🏥 <strong>Niramaya</strong> — ₹1 lakh health insurance for ₹250/year<br>🚌 <strong>Free transport</strong> — State buses with UDID card<br><br>Call Ayushman World: <a href="tel:+918280056665" style="color:var(--pb)">+91 82800 56665</a>';
-
-  if (/meltdown|tantrum|behaviour|संवेदी|sensory/i.test(q))
-    return '😤 <strong>Meltdowns vs Tantrums:</strong> A meltdown is a neurological response to overwhelm — not a behaviour choice. Never punish.<br><br><strong>Immediate steps:</strong><br>1. Reduce stimulation — lower lights, reduce noise<br>2. Move to a safe, quiet space<br>3. Don't talk much — use simple, calm words<br>4. Give space — avoid touching unless they want it<br>5. After: 30–60 min quiet time before engaging<br><br><strong>Prevention:</strong> Keep a behaviour diary for 2 weeks to identify triggers. Work with a BCBA for a Behaviour Intervention Plan.';
-
-  if (/therapy|therapist|aba|speech|occupational|OT/i.test(q))
-    return '🧠 <strong>Finding Therapy in India:</strong><br><br>🏥 <strong>Bangalore:</strong> NIMHANS (subsidised), AACT (BCBA-certified), St. John's CARE-ADD<br>🏥 <strong>Mumbai:</strong> Ummeed (sliding scale), KEM Hospital (govt)<br>🏥 <strong>Delhi:</strong> Action for Autism (ABA + legal aid), AIIMS<br>🏥 <strong>Chennai:</strong> Asha School, Vidyasagar (free)<br><br>💰 Can't afford therapy? Apply for <strong>National Trust grants</strong> (up to ₹50,000/year) or contact us — Ayushman World helps cover costs.<br><br>📞 <a href="tel:+918280056665" style="color:var(--pb)">+91 82800 56665</a>';
-
-  // Hindi fallback
-  if (/hindi|हिन्दी|kya hai|kaise|batao/i.test(q))
-    return 'नमस्ते! मैं आयुष्मान वर्ल्ड का AI सहायक हूँ।<br><br>मैं आपकी मदद कर सकता हूँ:<br>🏥 थेरेपी सेंटर खोजने में<br>📋 सरकारी योजनाओं की जानकारी में<br>⚖️ बच्चे के कानूनी अधिकारों में<br>🗣️ AAC और बोलने में मदद में<br><br>आपको किस बारे में जानकारी चाहिए?<br><br>तत्काल मदद के लिए: <a href="tel:9152987821" style="color:var(--pb)">iCall: 9152987821</a> (मुफ्त)';
-
-
-  // Global resources
-  if (/australia|ndis|sydney|melbourne/i.test(q))
-    return '🇦🇺 <strong>Autism Resources in Australia:</strong><br><br>• <strong>Autism Awareness Australia</strong> — autismawareness.com.au<br>• <strong>NDIS funding</strong> — National Disability Insurance Scheme covers therapy for eligible children<br>• <strong>Amaze (Victoria)</strong> — amaze.org.au<br>• <strong>Aspect</strong> — autism schools and therapy across Australia<br><br>Call NDIS: <a href="tel:1800800110" style="color:var(--pb)">1800 800 110</a>';
-
-  if (/singapore|sg|red dot/i.test(q))
-    return '🇸🇬 <strong>Autism Resources in Singapore:</strong><br><br>• <strong>Autism Resource Centre</strong> — autism.org.sg · Tel: +65-6415-9670<br>• <strong>CHAS funding</strong> — Community Health Assist Scheme covers some therapy costs<br>• <strong>MOE Support</strong> — Special Education schools fully funded by Ministry of Education<br>• <strong>SHINE Children's Medical Centre</strong> — private autism assessment';
-
-  if (/uae|dubai|abu dhabi|gulf|gcc|arab/i.test(q))
-    return '🇦🇪 <strong>Autism Resources in UAE/GCC:</strong><br><br>• <strong>Dubai Autism Center</strong> — dubaiautismcenter.ae · +971-4-344-9221<br>• <strong>Emirates Autism Society</strong> — emiratesautismsociety.org<br>• <strong>Hamdan Bin Rashid Al Maktoum Award</strong> — funds autism research<br>• <strong>ADHA Scheme</strong> — Abu Dhabi government disability support<br><br>Services available in Arabic and English.';
-
-  if (/uk|united kingdom|england|britain|nhs/i.test(q))
-    return '🇬🇧 <strong>Autism Resources in the UK:</strong><br><br>• <strong>NHS Autism Assessment</strong> — free via GP referral (waiting times vary)<br>• <strong>National Autistic Society</strong> — autism.org.uk · Helpline: 0808 800 4104<br>• <strong>Ambitious about Autism</strong> — ambitiousaboutautism.org.uk<br>• <strong>DLA/PIP</strong> — Disability Living Allowance for autism families';
-
-  if (/canada|ontario|bc|toronto|vancouver/i.test(q))
-    return '🇨🇦 <strong>Autism Resources in Canada:</strong><br><br>• <strong>Autism Canada</strong> — autismcanada.org<br>• <strong>IBI Therapy</strong> — Intensive Behavioural Intervention funded by provinces<br>• <strong>ODSP (Ontario)</strong> — Ontario Disability Support Programme<br>• <strong>AIDE Canada</strong> — family resource network<br><br>Funding varies by province — check autismcanada.org for your province.';
-
-  if (/germany|deutsch|europe|eu/i.test(q))
-    return '🇩🇪 <strong>Autism Resources in Germany/Europe:</strong><br><br>• <strong>Autismus Deutschland</strong> — autismus.de<br>• <strong>Autism-Europe</strong> — autismeurope.org (resources in 20+ languages)<br>• <strong>Frühförderung</strong> — Early intervention funded by health insurance<br>• <strong>Eingliederungshilfe</strong> — integration support from social services<br><br>EU families: UN CRPD rights apply across all EU member states.';
-
-  if (/brazil|brasil|portuguese|português/i.test(q))
-    return '🇧🇷 <strong>Autism Resources in Brazil:</strong><br><br>• <strong>ABRA</strong> — autismo.org.br<br>• <strong>Lei Berenice Piana</strong> — Brazilian Autism Law guarantees rights<br>• <strong>SUS coverage</strong> — Sistema Único de Saúde covers ABA and speech therapy<br>• <strong>CAPS-IJ</strong> — Psychosocial Care Centres for children (free government service)';
-
-  if (/kenya|africa|nairobi|swahili|east africa/i.test(q))
-    return '🇰🇪 <strong>Autism Resources in Kenya/East Africa:</strong><br><br>• <strong>Autism Society Kenya</strong> — autismsocietykenya.org<br>• <strong>APDK</strong> — Association for the Physically Disabled of Kenya<br>• <strong>Persons with Disabilities Act</strong> — legal framework for support<br>• <strong>NHIF coverage</strong> — National Hospital Insurance Fund<br><br>Phone: <a href="tel:+254203861229" style="color:var(--pb)">+254-20-386-1229</a>';
-
-  
-  return '🌟 Thank you for reaching out! I'm here to help with autism and ADHD support for your family.<br><br>I can assist with:<br>• Finding therapy centres, schools and hospitals near you<br>• Understanding government schemes (UDID, ADIP, Section 80DD)<br>• Legal rights under RPwD Act 2016<br>• Managing sensory issues and meltdowns<br>• Non-verbal communication (AAC/PECS)<br><br>Please type your specific question or call us directly:<br>📞 <a href="tel:+918280056665" style="color:var(--pb)">+91 82800 56665</a><br>🆘 iCall (free): <a href="tel:9152987821" style="color:var(--pb)">9152987821</a>';
-}
-// ── END CHATBOT ──────────────────────────────────────────────────────────
-
-
-// ═══════════════════════════════════════════════════════════════════
-// PARTNER REGISTRATION — Multi-step form with admin approval flow
-// ═══════════════════════════════════════════════════════════════════
-let regStep = 1;
-let selectedOrgType = '';
-
-function selectOrgType(btn, type) {
-  document.querySelectorAll('.rts-btn').forEach(b => b.classList.remove('selected'));
-  btn.classList.add('selected');
-  selectedOrgType = type;
-  document.getElementById('regOrgType').value = type;
-}
-
-function regNav(dir) {
-  const newStep = regStep + dir;
-  if (newStep < 1 || newStep > 3) return;
-
-  // Validate current step before moving forward
-  if (dir > 0 && !validateRegStep(regStep)) return;
-
-  document.getElementById('rstep' + regStep).classList.remove('active');
-  regStep = newStep;
-  document.getElementById('rstep' + regStep).classList.add('active');
-  updateRegProgress();
-}
-
-function validateRegStep(step) {
-  if (step === 1) {
-    if (!selectedOrgType) { alert('Please select your organisation type.'); return false; }
-    if (!document.getElementById('regOrgName').value.trim()) { alert('Please enter your organisation name.'); return false; }
-    if (!document.getElementById('regCity').value.trim()) { alert('Please enter your city.'); return false; }
-    if (!document.getElementById('regState').value) { alert('Please select your state.'); return false; }
-    if (!document.getElementById('regAddress').value.trim()) { alert('Please enter your address.'); return false; }
-  }
-  if (step === 2) {
-    if (!document.getElementById('regServices').value.trim()) { alert('Please describe your services.'); return false; }
-    if (!document.getElementById('regDesc').value.trim() || document.getElementById('regDesc').value.trim().split(' ').length < 15) {
-      alert('Please provide a description of at least 15 words.'); return false;
-    }
+  if(s===2){
+    var sv=document.getElementById('regServices');
+    if(!sv||!sv.value.trim()){alert('Please describe your services.');return false;}
+    var d=document.getElementById('regDesc');
+    if(!d||!d.value.trim()){alert('Please provide a description.');return false;}
   }
   return true;
 }
-
-function updateRegProgress() {
-  for (let i = 1; i <= 3; i++) {
-    const step = document.getElementById('rps' + i);
-    const line = document.getElementById('rpl' + i);
-    if (i < regStep) {
-      step.classList.add('done'); step.classList.remove('current');
-      if (line) line.classList.add('done');
-    } else if (i === regStep) {
-      step.classList.remove('done'); step.classList.add('current');
-    } else {
-      step.classList.remove('done', 'current');
-      if (line) line.classList.remove('done');
-    }
+function updRegProg(){
+  for(var i=1;i<=3;i++){
+    var s=document.getElementById('rps'+i);
+    var l=document.getElementById('rpl'+i);
+    if(!s) continue;
+    if(i<regStep){s.className='rps done';if(l)l.className='rpl done';}
+    else if(i===regStep){s.className='rps cur';}
+    else{s.className='rps';if(l)l.className='rpl';}
   }
-  const labels = ['Organisation', 'Services', 'Contact'];
-  document.querySelectorAll('.reg-grid .reg-form-wrap > div:nth-child(5) span').forEach((s, i) => {
-    s.style.color = i + 1 === regStep ? 'var(--pb)' : 'var(--muted)';
-    s.style.fontWeight = i + 1 === regStep ? '700' : '600';
-  });
-
-  const backBtn = document.getElementById('regBack');
-  const nextBtn = document.getElementById('regNext');
-  const submitBtn = document.getElementById('regSubmit');
-
-  backBtn.style.display = regStep > 1 ? 'inline-flex' : 'none';
-  nextBtn.style.display = regStep < 3 ? 'inline-flex' : 'none';
-  submitBtn.style.display = regStep === 3 ? 'inline-flex' : 'none';
+  var back=document.getElementById('regBack');
+  var nxt=document.getElementById('regNext');
+  var sub=document.getElementById('regSubmit');
+  if(back) back.style.display=regStep>1?'inline-flex':'none';
+  if(nxt) nxt.style.display=regStep<3?'inline-flex':'none';
+  if(sub) sub.style.display=regStep===3?'inline-flex':'none';
 }
-
-async function submitReg() {
-  // Final validation
-  if (!validateRegStep(3)) return;
-  if (!document.getElementById('regContact').value.trim()) { alert('Please enter contact person name.'); return; }
-  if (!document.getElementById('regPhone').value.trim()) { alert('Please enter phone number.'); return; }
-  if (!document.getElementById('regEmail').value.trim()) { alert('Please enter email address.'); return; }
-  if (!document.getElementById('regConsent').checked) { alert('Please confirm the consent checkbox.'); return; }
-
-  // Collect all form data
-  const regData = {
-    timestamp: new Date().toISOString(),
-    status: 'PENDING_REVIEW',
-    orgType:    selectedOrgType,
-    orgName:    document.getElementById('regOrgName').value,
-    license:    document.getElementById('regLicense').value,
-    city:       document.getElementById('regCity').value,
-    state:      document.getElementById('regState').value,
-    address:    document.getElementById('regAddress').value,
-    services:   document.getElementById('regServices').value,
-    description:document.getElementById('regDesc').value,
-    ageGroup:   document.getElementById('regAge').value,
-    fees:       document.getElementById('regFees').value,
-    timing:     document.getElementById('regTiming').value,
-    subsidy:    document.getElementById('regSubsidy').value,
-    languages:  document.getElementById('regLangs').value,
-    contact:    document.getElementById('regContact').value,
-    designation:document.getElementById('regDesig').value,
-    phone:      document.getElementById('regPhone').value,
-    email:      document.getElementById('regEmail').value,
-    website:    document.getElementById('regWeb').value,
-    mapsLink:   document.getElementById('regMaps').value,
-    extraInfo:  document.getElementById('regExtra').value,
+function doSubmitReg(){
+  if(!valRegStep(3)) return;
+  var ct=document.getElementById('regContact');
+  var ph=document.getElementById('regPhone');
+  var em=document.getElementById('regEmail');
+  var cn=document.getElementById('regConsent');
+  if(!ct||!ct.value.trim()){alert('Please enter contact person name.');return;}
+  if(!ph||!ph.value.trim()){alert('Please enter phone number.');return;}
+  if(!em||!em.value.trim()){alert('Please enter email address.');return;}
+  if(!cn||!cn.checked){alert('Please confirm the consent checkbox.');return;}
+  var data={
+    timestamp:new Date().toISOString(),status:'PENDING_REVIEW',
+    orgType:orgType,
+    orgName:(document.getElementById('regName')||{value:''}).value,
+    city:(document.getElementById('regCity')||{value:''}).value,
+    state:(document.getElementById('regState')||{value:''}).value,
+    address:(document.getElementById('regAddr')||{value:''}).value,
+    services:(document.getElementById('regServices')||{value:''}).value,
+    description:(document.getElementById('regDesc')||{value:''}).value,
+    fees:(document.getElementById('regFees')||{value:''}).value,
+    timing:(document.getElementById('regTiming')||{value:''}).value,
+    contact:ct.value,phone:ph.value,email:em.value,
+    website:(document.getElementById('regWeb')||{value:''}).value,
+    maps:(document.getElementById('regMaps')||{value:''}).value
   };
-
-  const submitBtn = document.getElementById('regSubmit');
-  submitBtn.textContent = 'Submitting…';
-  submitBtn.disabled = true;
-
-  try {
-    // PRIMARY: Send via EmailJS or your backend
-    // In production: POST to your API endpoint that emails ayushmans@outlook.in
-    await sendRegEmail(regData);
-  } catch(e) {
-    console.log('API submission failed, using mailto fallback:', e);
-    // FALLBACK: Open mailto with pre-filled data
-    const subject = encodeURIComponent('New Registration: ' + regData.orgName + ' [' + regData.orgType + ']');
-    const body = encodeURIComponent(
-      'NEW AYUSHMAN WORLD REGISTRATION\n\n' +
-      Object.entries(regData).map(([k,v]) => k.toUpperCase() + ': ' + v).join('\n')
-    );
-    window.open('mailto:ayushmans@outlook.in?subject=' + subject + '&body=' + body);
-  }
-
-  // Show success state
-  document.getElementById('rstep3').classList.remove('active');
-  document.getElementById('rstep-success').classList.add('active');
-  document.getElementById('regNavBtns').style.display = 'none';
-  document.getElementById('regProgress').style.display = 'none';
-
-  // Update progress steps all done
-  for (let i = 1; i <= 3; i++) {
-    const s = document.getElementById('rps' + i);
-    s.classList.add('done'); s.classList.remove('current');
-    s.textContent = '✓';
-    const l = document.getElementById('rpl' + i);
-    if (l) l.classList.add('done');
+  var subj=encodeURIComponent('New Registration: '+data.orgName+' ['+data.orgType+']');
+  var body=encodeURIComponent('NEW AYUSHMAN WORLD REGISTRATION\n\n'+Object.entries(data).map(function(e){return e[0]+': '+e[1];}).join('\n'));
+  window.open('mailto:ayushmans@outlook.in?subject='+subj+'&body='+body);
+  var step3=document.getElementById('rstep3');
+  var ok=document.getElementById('rstep-ok');
+  var nav=document.getElementById('regNavBtns');
+  if(step3) step3.classList.remove('active');
+  if(ok) ok.classList.add('active');
+  if(nav) nav.style.display='none';
+  for(var i=1;i<=3;i++){
+    var s=document.getElementById('rps'+i);
+    var l=document.getElementById('rpl'+i);
+    if(s){s.classList.add('done');s.textContent='✓';}
+    if(l) l.classList.add('done');
   }
 }
 
-async function sendRegEmail(data) {
-  // Option 1: POST to your own backend endpoint
-  // await fetch('/api/register', { method:'POST', body: JSON.stringify(data), headers:{'Content-Type':'application/json'} });
-
-  // Option 2: EmailJS (free tier — set up at emailjs.com with your own template)
-  // await emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', data);
-
-  // Option 3: Formspree (free, no backend needed) — just change the URL
-  const resp = await fetch('https://formspree.io/f/YOUR_FORM_ID', {
-    method: 'POST',
-    body: JSON.stringify(data),
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
-  });
-  if (!resp.ok) throw new Error('Formspree error');
-}
-// ── END REGISTRATION ─────────────────────────────────────────────────────
-
-</script>
-
-<!-- ══ AYUSHMAN AI CHATBOT ════════════════════════════════════════════════ -->
-<button id="chat-fab" onclick="toggleChat()" aria-label="Open Ayushman AI Assistant" aria-expanded="false">
-  🤖
-  <span class="fab-badge" id="chatBadge">1</span>
-</button>
-
-<div id="chat-window" role="dialog" aria-modal="true" aria-label="Ayushman AI Assistant">
-  <!-- Header -->
-  <div class="chat-header">
-    <div class="chat-header-left">
-      <div class="chat-avatar">🌟</div>
-      <div>
-        <div class="chat-name">Ayushman AI Assistant</div>
-        <div class="chat-status">Online — here to help</div>
-      </div>
-    </div>
-    <button class="chat-close" onclick="toggleChat()" aria-label="Close chat">✕</button>
-  </div>
-
-  <!-- AI Source tabs -->
-  <div class="chat-tabs" role="tablist" aria-label="Select AI source">
-    <button class="chat-tab active" onclick="selectAI('auto',this)" title="Auto-selects best AI">🤖 Auto</button>
-    <button class="chat-tab" onclick="selectAI('claude',this)" title="Claude by Anthropic">Claude</button>
-    <button class="chat-tab" onclick="selectAI('gemini',this)" title="Google Gemini">Gemini</button>
-    <button class="chat-tab" onclick="selectAI('gpt',this)" title="ChatGPT by OpenAI">ChatGPT</button>
-    <button class="chat-tab" onclick="selectAI('copilot',this)" title="Microsoft Copilot">Copilot</button>
-  </div>
-
-  <!-- Messages -->
-  <div class="chat-messages" id="chatMessages" aria-live="polite">
-    <div class="chat-msg bot">
-      👋 Namaste! I'm the Ayushman World AI Assistant.<br><br>
-      I can help you find <strong>therapy centres, schools, hospitals</strong>, understand <strong>government schemes</strong>, answer questions about <strong>autism and ADHD</strong>, and support you in <strong>Hindi, Tamil, Telugu, Kannada</strong> and more.<br><br>
-      How can I help you today?
-      <div class="msg-src">Powered by Claude · Gemini · ChatGPT · Microsoft Copilot</div>
-    </div>
-  </div>
-
-  <!-- Quick suggestions -->
-  <div class="chat-suggestions" id="chatSuggs">
-    <button class="chat-sug" onclick="askQ('Best therapy centre in Bangalore?')">🏥 Therapy in Bangalore</button>
-    <button class="chat-sug" onclick="askQ('What is the UDID card and how do I apply?')">📋 UDID Card</button>
-    <button class="chat-sug" onclick="askQ('My child is non-verbal. What should I do first?')">🗣️ Non-verbal child</button>
-    <button class="chat-sug" onclick="askQ('What free government schemes are available for autism in India?')">💰 Govt schemes</button>
-    <button class="chat-sug" onclick="askQ('School is refusing my child. What are my legal rights?')">⚖️ School rights</button>
-    <button class="chat-sug" onclick="askQ('ABA therapy kya hai? (Hindi mein batayein)')">🇮🇳 ABA थेरेपी</button>
-    <button class="chat-sug" onclick="askQ('¿Qué terapias hay disponibles para niños autistas?')">🇪🇸 Español</button>
-    <button class="chat-sug" onclick="askQ('What autism resources are available in UAE / Middle East?')">🇦🇪 UAE resources</button>
-    <button class="chat-sug" onclick="askQ('Best autism organisations in Australia?')">🇦🇺 Australia</button>
-    <button class="chat-sug" onclick="askQ('Autism support in Singapore?')">🇸🇬 Singapore</button>
-  </div>
-
-  <!-- Input -->
-  <div class="chat-input-row">
-    <input type="text" class="chat-input" id="chatInput" 
-           placeholder="Ask anything about autism, ADHD, resources…" 
-           aria-label="Type your question"
-           onkeydown="if(event.key==='Enter')sendChat()">
-    <button class="chat-send" onclick="sendChat()" aria-label="Send message">➤</button>
-  </div>
-
-  <div class="chat-footer">
-    Ayushman World AI · Claude · Gemini · ChatGPT · Copilot · Emergencies: iCall 9152987821
-  </div>
-</div>
-
-
-<button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})" 
-  aria-label="Back to top"
-  style="display:none;position:fixed;bottom:100px;left:28px;z-index:299;width:42px;height:42px;border-radius:50%;background:var(--pb);color:#fff;border:none;font-size:1.1rem;cursor:pointer;box-shadow:0 4px 16px rgba(13,71,161,.4);transition:all .2s">↑</button>
-<script>
-window.addEventListener('scroll',()=>{
-  document.getElementById('btt').style.display=scrollY>400?'block':'none';
-},{passive:true});
-</script>
-
-<script>
-// ── PWA SERVICE WORKER REGISTRATION ─────────────────────────────────────
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .then(reg => {
-        console.log('[Ayushman] Service worker registered:', reg.scope);
-        // Check for updates
-        reg.addEventListener('updatefound', () => {
-          const newWorker = reg.installing;
-          newWorker.addEventListener('statechange', () => {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              // New version available — show subtle notification
-              const notice = document.createElement('div');
-              notice.innerHTML = '🔄 Site updated! <button onclick="window.location.reload()" style="margin-left:10px;padding:4px 12px;border-radius:50px;background:#0D47A1;color:#fff;border:none;cursor:pointer;font-size:12px;font-family:Poppins,sans-serif">Refresh</button>';
-              Object.assign(notice.style, {
-                position:'fixed',bottom:'80px',left:'50%',transform:'translateX(-50%)',
-                background:'#0A1D44',color:'#fff',padding:'12px 20px',borderRadius:'50px',
-                fontSize:'13px',zIndex:'999',boxShadow:'0 4px 20px rgba(0,0,0,.4)',
-                fontFamily:'Poppins,sans-serif',whiteSpace:'nowrap'
-              });
-              document.body.appendChild(notice);
-              setTimeout(() => notice.remove(), 8000);
-            }
-          });
-        });
-      })
-      .catch(err => console.warn('[Ayushman] SW registration failed:', err));
-  });
+// ── DONATE ───────────────────────────────────────────────────────────────
+function selAmt(a,btn){
+  var btns=document.querySelectorAll('.dam');
+  for(var i=0;i<btns.length;i++) btns[i].classList.remove('on');
+  btn.classList.add('on');
+  var ca=document.getElementById('customAmt');
+  if(ca) ca.value='';
 }
 
-// ── PWA INSTALL PROMPT ───────────────────────────────────────────────────
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt', e => {
+// ── CONTACT ───────────────────────────────────────────────────────────────
+function doContact(e){
   e.preventDefault();
-  deferredPrompt = e;
-  // Show install banner after 30 seconds on site
-  setTimeout(showInstallBanner, 30000);
-});
-
-function showInstallBanner() {
-  if (!deferredPrompt) return;
-  if (sessionStorage.getItem('installDismissed')) return;
-  const banner = document.createElement('div');
-  banner.id = 'installBanner';
-  banner.innerHTML = `
-    <div style="display:flex;align-items:center;gap:12px">
-      <span style="font-size:1.5rem">📱</span>
-      <div>
-        <div style="font-weight:700;font-size:13px">Install Ayushman World App</div>
-        <div style="font-size:11px;opacity:.7">Works offline · Fast · Free</div>
-      </div>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button onclick="installApp()" style="flex:1;padding:8px;background:#0D47A1;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-family:Poppins,sans-serif;font-size:12px">Install</button>
-      <button onclick="dismissInstall()" style="padding:8px 12px;background:rgba(255,255,255,.1);color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:Poppins,sans-serif;font-size:12px">Later</button>
-    </div>`;
-  Object.assign(banner.style, {
-    position:'fixed',bottom:'80px',right:'16px',background:'#0A1D44',
-    color:'#fff',padding:'16px',borderRadius:'16px',maxWidth:'260px',
-    boxShadow:'0 8px 32px rgba(0,0,0,.5)',zIndex:'299',
-    border:'1px solid rgba(255,255,255,.1)',fontFamily:'Poppins,sans-serif'
-  });
-  document.body.appendChild(banner);
-}
-function installApp() {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  deferredPrompt.userChoice.then(choice => {
-    if (choice.outcome === 'accepted') {
-      console.log('[Ayushman] App installed');
-      document.getElementById('installBanner')?.remove();
-    }
-    deferredPrompt = null;
-  });
-}
-function dismissInstall() {
-  document.getElementById('installBanner')?.remove();
-  sessionStorage.setItem('installDismissed', '1');
+  alert('Thank you for reaching out!\n\nWe will respond within 24 hours.\nFor urgent support: +91 82800 56665 or iCall 9152987821');
+  return false;
 }
 
-// ── LOCATION-AWARE SEARCH ─────────────────────────────────────────────────
-function useMyLocation() {
-  const btn = document.getElementById('locBtn');
-  if (btn) { btn.textContent = '📍 Finding…'; btn.disabled = true; }
-  
-  if (!navigator.geolocation) {
-    alert('Location not supported on this browser. Please type your city manually.');
-    if (btn) { btn.textContent = '📍 Near Me'; btn.disabled = false; }
+// ── LOCATION SEARCH ───────────────────────────────────────────────────────
+function useMyLocation(){
+  var btn=document.getElementById('locBtn');
+  if(btn){btn.textContent='📍 Finding…';btn.disabled=true;}
+  if(!navigator.geolocation){
+    alert('Location not supported. Please type your city in the search box.');
+    if(btn){btn.textContent='📍 Near Me';btn.disabled=false;}
     return;
   }
-  
   navigator.geolocation.getCurrentPosition(
-    pos => {
-      const { latitude: lat, longitude: lon } = pos.coords;
-      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=en`)
-        .then(r => r.json())
-        .then(data => {
-          const addr = data.address;
-          const city = addr.city || addr.town || addr.village || addr.county || '';
-          const state = addr.state || '';
-          
-          // Try to match state to our dropdown options
-          const stateSelect = document.getElementById('rstate');
-          if (stateSelect) {
-            const opts = Array.from(stateSelect.options);
-            const match = opts.find(o => state.toLowerCase().includes(o.value.toLowerCase()) || o.value.toLowerCase().includes(state.toLowerCase().split(' ')[0]));
-            if (match) stateSelect.value = match.value;
-          }
-          
-          // Set search box to city name
-          const searchBox = document.getElementById('rsearch');
-          if (searchBox && city) {
-            searchBox.value = city;
-          }
-          
-          filterRes(null, null);
-          
-          if (btn) { btn.textContent = '📍 ' + (city || 'Located'); btn.disabled = false; }
-        })
-        .catch(() => {
-          if (btn) { btn.textContent = '📍 Near Me'; btn.disabled = false; }
-          alert('Could not identify your city. Please type your city in the search box.');
-        });
+    function(pos){
+      fetch('https://nominatim.openstreetmap.org/reverse?lat='+pos.coords.latitude+'&lon='+pos.coords.longitude+'&format=json&accept-language=en')
+      .then(function(r){return r.json();})
+      .then(function(data){
+        var addr=data.address||{};
+        var city=addr.city||addr.town||addr.village||addr.county||'';
+        var state=addr.state||'';
+        var stateSelect=document.getElementById('rstate');
+        if(stateSelect&&state){
+          var opts=Array.from(stateSelect.options);
+          var match=opts.find(function(o){
+            return state.toLowerCase().includes(o.value.toLowerCase())||o.value.toLowerCase().includes(state.toLowerCase().split(' ')[0]);
+          });
+          if(match) stateSelect.value=match.value;
+        }
+        var searchBox=document.getElementById('rsearch');
+        if(searchBox&&city) searchBox.value=city;
+        filterRes(null,null);
+        if(btn){btn.textContent='📍 '+(city||'Located');btn.disabled=false;}
+      })
+      .catch(function(){
+        if(btn){btn.textContent='📍 Near Me';btn.disabled=false;}
+      });
     },
-    err => {
-      if (btn) { btn.textContent = '📍 Near Me'; btn.disabled = false; }
-      if (err.code === 1) alert('Location permission denied. Please type your city manually.');
+    function(err){
+      if(btn){btn.textContent='📍 Near Me';btn.disabled=false;}
+      if(err.code===1) alert('Location permission denied. Please type your city manually.');
     },
-    { timeout: 8000 }
+    {timeout:8000}
   );
 }
 
-// ── SYNONYM SEARCH (natural language → resource tags) ───────────────────
-const SEARCH_SYNONYMS = {
-  "doesn't talk": "non-verbal speech AAC",
-  "not speaking": "non-verbal speech communication",
-  "not talking": "non-verbal speech AAC PECS",
-  "meltdown": "sensory behaviour ABA",
-  "tantrum": "sensory behaviour meltdown",
-  "government help": "UDID ADIP National Trust scheme free subsidised",
-  "government scheme": "UDID ADIP National Trust scheme",
-  "free therapy": "subsidised free NIMHANS govt",
-  "school refused": "RPwD rights IEP inclusion legal",
-  "school admission": "RPwD inclusion rights legal",
-  "eye contact": "diagnosis early signs ASD",
-  "repetitive": "diagnosis sensory ASD autism",
-  "hand flapping": "sensory diagnosis autism ASD",
-  "near me": "Bangalore local nearest",
-  "cheapest": "free subsidised govt low-cost",
-  "affordable": "subsidised free low-cost sliding",
-  "diagnosis": "assessment evaluation developmental paediatrician",
-  "certificate": "UDID disability certificate diagnosis",
-  "tax": "80DD section tax deduction income",
-  "insurance": "Niramaya health insurance National Trust",
-  "sports": "Special Olympics para sports recreation",
-  "swimming": "Special Olympics sports aquatic",
-  "cricket": "Special Olympics sports",
-  "non verbal": "non-verbal AAC speech PECS",
-  "aac": "non-verbal speech AAC PECS device",
-};
+// ── NAV ───────────────────────────────────────────────────────────────────
+window.addEventListener('scroll',function(){
+  var nb=document.getElementById('navbar');
+  if(nb) nb.classList.toggle('scrolled',window.scrollY>60);
+  var btt=document.getElementById('btt');
+  if(btt) btt.style.display=window.scrollY>400?'flex':'none';
+},{passive:true});
 
-// Override the search input handler to expand synonyms
-const origFilterRes = window.filterRes;
-function enhancedSearch() {
-  const searchBox = document.getElementById('rsearch');
-  if (!searchBox) return;
-  const q = searchBox.value.toLowerCase().trim();
-  
-  // Check for synonym matches
-  for (const [phrase, expansion] of Object.entries(SEARCH_SYNONYMS)) {
-    if (q.includes(phrase)) {
-      // Temporarily expand the search
-      const origVal = searchBox.value;
-      searchBox.setAttribute('data-original', origVal);
-      searchBox.setAttribute('data-expanded', expansion);
-      break;
-    }
-  }
-  filterRes(null, null);
-}
+// ── VIDEO MODAL KEYBOARD ──────────────────────────────────────────────────
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape') closeVM();
+});
 
-// ── QUERY LOGGING (anonymous, for improving the platform) ────────────────
-function logQuery(source, query) {
-  // Log to analytics if available
-  if (window.gtag) {
-    gtag('event', 'search', {
-      search_term: query,
-      search_source: source,
+// ── LANGUAGE DROPDOWN ─────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',function(){
+  var ltrig=document.getElementById('ltrig');
+  var ldrop=document.getElementById('ldrop');
+  var hbg=document.getElementById('hbg');
+  var navLinks=document.getElementById('navLinks');
+  var vmodal=document.getElementById('vmodal');
+
+  if(ltrig&&ldrop){
+    ltrig.addEventListener('click',function(e){
+      e.stopPropagation();
+      var o=ldrop.classList.toggle('open');
+      ltrig.setAttribute('aria-expanded',o);
     });
   }
-  // Also store locally for session analysis
-  const queries = JSON.parse(sessionStorage.getItem('ayushman_queries') || '[]');
-  queries.push({ source, query, time: new Date().toISOString() });
-  sessionStorage.setItem('ayushman_queries', JSON.stringify(queries));
-}
-
-// ── GOOGLE ANALYTICS 4 (add your Measurement ID) ─────────────────────────
-// Uncomment and add your GA4 Measurement ID (format: G-XXXXXXXXXX):
-// window.dataLayer = window.dataLayer || [];
-// function gtag(){dataLayer.push(arguments);}
-// gtag('js', new Date());
-// gtag('config', 'G-XXXXXXXXXX');
-// Then add to <head>:
-// <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-</script>
-
-<!-- OFFLINE PAGE: offline.html is already uploaded separately to public_html/
-     Service worker (sw.js) serves it automatically when user is offline -->
-
-<!-- ══ LIVE CHAT (Tawk.to) — FREE FOR NGOS ═══════════════════════════════
-  To activate:
-  1. Sign up free at tawk.to
-  2. Create property: ayushman.world
-  3. Replace YOUR_WIDGET_ID below with your actual widget ID
-  4. Uncomment the script block
-
-<script type="text/javascript">
-var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-(function(){
-  var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-  s1.async=true;
-  s1.src='https://embed.tawk.to/YOUR_WIDGET_ID/default';
-  s1.charset='UTF-8';
-  s1.setAttribute('crossorigin','*');
-  s0.parentNode.insertBefore(s1,s0);
-})();
-</script>
-
-Note: Tawk.to is 100% free, works in 45+ languages, has a mobile app
-so BK can answer queries from his phone anywhere.
-══════════════════════════════════════════════════════════════════════════ -->
-</body>
-</html
-
-// ── INIT ──────────────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded',()=>{
-  renderGuides();
-  filterRes(null,null);
-  renderVideos();
-});
-
-function checkSigns(){
-  const checks=document.querySelectorAll('.sign-check');
-  const checked=Array.from(checks).filter(c=>c.checked).length;
-  const res=document.getElementById('signResult');
-  res.style.display='block';
-  if(checked===0){
-    res.style.background='#E8F5E9';res.style.border='1.5px solid #43A047';
-    res.innerHTML='<strong style="color:#2E7D32">✅ No concerns checked</strong><br>Continue monitoring your child's development and attend regular paediatric check-ups.';
-  } else if(checked<=2){
-    res.style.background='#FFF3E0';res.style.border='1.5px solid #E65100';
-    res.innerHTML='<strong style="color:#E65100">⚠️ '+checked+' concern(s) noted</strong><br>Some signs are present. Mention these to your paediatrician at the next visit. Early observation is valuable.';
-  } else {
-    res.style.background='#FFEBEE';res.style.border='1.5px solid #E53935';
-    res.innerHTML='<strong style="color:#C62828">🔴 '+checked+' concerns noted — seek evaluation</strong><br>Multiple signs are present. We strongly recommend booking a developmental paediatrician or NIMHANS evaluation as soon as possible.<br><br><a href="tel:+918280056665" style="color:var(--pb);font-weight:700">📞 Call us: +91 82800 56665</a> · <a href="#find-help" style="color:var(--pb);font-weight:700">Find nearest hospital →</a>';
-  }
-}
-
-
-// ── NAV ────────────────────────────────────────────────────────────────────
-window.addEventListener('scroll',()=>{
-  document.getElementById('navbar').classList.toggle('scrolled',scrollY>60);
-  document.getElementById('btt').style.display=scrollY>400?'flex':'none';
-},{passive:true});
-document.getElementById('hbg').addEventListener('click',()=>{
-  const n=document.getElementById('navLinks'),b=document.getElementById('hbg');
-  const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);
-});
-document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{
-  document.getElementById('navLinks').classList.remove('open');
-  document.getElementById('hbg').setAttribute('aria-expanded','false');
-}));
-
-// ── LANGUAGE ────────────────────────────────────────────────────────────────
-function setLang(l){
-  curLang=l;
-  const t=I18N[l]||I18N.en;
-  document.querySelectorAll('[data-i18n]').forEach(el=>{
-    const k=el.getAttribute('data-i18n');
-    if(t[k])el.textContent=t[k];
+  document.addEventListener('click',function(){
+    if(ldrop) ldrop.classList.remove('open');
+    if(ltrig) ltrig.setAttribute('aria-expanded','false');
   });
-  const m=LMETA[l]||{f:'🌐',n:l};
-  document.getElementById('cFlag').textContent=m.f;
-  document.getElementById('cLang').textContent=m.n;
-  document.querySelectorAll('#ldrop button[data-lang]').forEach(b=>b.classList.toggle('lsel',b.getAttribute('data-lang')===l));
-  const isRTL=l==='ar';
-  document.documentElement.setAttribute('dir',isRTL?'rtl':'ltr');
-  document.body.style.direction=isRTL?'rtl':'ltr';
-  document.body.className='lang-'+l;
-  document.getElementById('ldrop').classList.remove('open');
-  document.getElementById('ltrig').setAttribute('aria-expanded','false');
-  renderGuides();
-}
-document.getElementById('ltrig').addEventListener('click',e=>{
-  e.stopPropagation();
-  const d=document.getElementById('ldrop'),b=document.getElementById('ltrig');
-  const o=d.classList.toggle('open');b.setAttribute('aria-expanded',o);
-});
-document.addEventListener('click',()=>{
-  document.getElementById('ldrop')?.classList.remove('open');
-  document.getElementById('ltrig')?.setAttribute('aria-expanded','false');
-});
-document.getElementById('ldrop').addEventListener('click',e=>e.stopPropagation());
+  if(ldrop) ldrop.addEventListener('click',function(e){e.stopPropagation();});
 
-// ── MISC ────────────────────────────────────────────────────────────────────
-function selAmt(a,btn){
-  document.querySelectorAll('.dam').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  if(document.getElementById('customAmt'))document.getElementById('customAmt').value='';
-}
-function doContact(e){
-  e.preventDefault();
-  alert('Thank you for reaching out!\n\nWe will respond within 24 hours.\nFor urgent support: +91 82800 56665');
-  return false;
-}
-function checkSigns(){
-  const checks=document.querySelectorAll('.sign-check');
-  const n=Array.from(checks).filter(c=>c.checked).length;
-  const res=document.getElementById('signResult');
-  res.style.display='block';
-  if(n===0){
-    res.style.background='#E8F5E9';res.style.border='1.5px solid #43A047';
-    res.innerHTML='<strong style="color:#2E7D32">✅ No concerns noted</strong><br>Continue monitoring and attend regular paediatric check-ups.';
-  } else if(n<=2){
-    res.style.background='#FFF3E0';res.style.border='1.5px solid #E65100';
-    res.innerHTML='<strong style="color:#E65100">⚠️ '+n+' concern(s) noted</strong><br>Mention these at your next paediatrician visit. Early observation is valuable.';
-  } else {
-    res.style.background='#FFEBEE';res.style.border='1.5px solid #E53935';
-    res.innerHTML='<strong style="color:#C62828">🔴 '+n+' signs noted — seek evaluation</strong><br>We strongly recommend a developmental paediatrician or NIMHANS evaluation urgently.<br><br><a href="tel:+918280056665" style="color:var(--pb);font-weight:700">📞 +91 82800 56665</a> · <a href="#find-help" style="color:var(--pb);font-weight:700">Find hospital →</a>';
+  if(hbg&&navLinks){
+    hbg.addEventListener('click',function(){
+      var o=navLinks.classList.toggle('open');
+      hbg.setAttribute('aria-expanded',o);
+    });
+    var navAs=navLinks.querySelectorAll('a');
+    for(var i=0;i<navAs.length;i++){
+      navAs[i].addEventListener('click',function(){
+        navLinks.classList.remove('open');
+        if(hbg) hbg.setAttribute('aria-expanded','false');
+      });
+    }
   }
-}
 
-// ── INIT ────────────────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded',()=>{
+  if(vmodal){
+    vmodal.addEventListener('click',function(e){
+      if(e.target===vmodal) closeVM();
+    });
+  }
+
+  // INIT — render all dynamic sections
   renderGuides();
   filterRes(null,null);
   renderVideos();
 });
 
+// ── PWA SERVICE WORKER ────────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('/sw.js').catch(function(err){
+      console.warn('SW registration failed:',err);
+    });
+  });
+}
+var deferredPrompt;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  setTimeout(showInstallBanner,45000);
+});
+function showInstallBanner(){
+  if(!deferredPrompt) return;
+  if(sessionStorage.getItem('installDismissed')) return;
+  var banner=document.createElement('div');
+  banner.id='installBanner';
+  banner.innerHTML='<div style="display:flex;align-items:center;gap:12px"><span style="font-size:1.5rem">📱</span><div><div style="font-weight:700;font-size:13px">Install Ayushman World App</div><div style="font-size:11px;opacity:.7">Works offline · Fast · Free</div></div></div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="installApp()" style="flex:1;padding:8px;background:#0D47A1;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-family:Poppins,sans-serif;font-size:12px">Install</button><button onclick="dismissInstall()" style="padding:8px 12px;background:rgba(255,255,255,.1);color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:Poppins,sans-serif;font-size:12px">Later</button></div>';
+  Object.assign(banner.style,{position:'fixed',bottom:'90px',right:'16px',background:'#0A1D44',color:'#fff',padding:'16px',borderRadius:'16px',maxWidth:'260px',boxShadow:'0 8px 32px rgba(0,0,0,.5)',zIndex:'299',border:'1px solid rgba(255,255,255,.1)',fontFamily:'Poppins,sans-serif'});
+  document.body.appendChild(banner);
+}
+function installApp(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(){
+    var b=document.getElementById('installBanner');
+    if(b) b.remove();
+    deferredPrompt=null;
+  });
+}
+function dismissInstall(){
+  var b=document.getElementById('installBanner');
+  if(b) b.remove();
+  sessionStorage.setItem('installDismissed','1');
+}
 </script>
+
 </body>
 </html>
