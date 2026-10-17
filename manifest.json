@@ -1,0 +1,68 @@
+{
+  "name": "Ayushman World",
+  "short_name": "Ayushman",
+  "description": "Autism and ADHD support for families — India and globally. Find therapy, schools, hospitals and government schemes in 20 languages.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#020818",
+  "theme_color": "#0D47A1",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["health", "education", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icon-72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Find Help",
+      "short_name": "Find Help",
+      "description": "Find therapy centres, schools and hospitals near you",
+      "url": "/#find-help",
+      "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]
+    },
+    {
+      "name": "Ask AI Assistant",
+      "short_name": "Ask AI",
+      "description": "Ask our AI assistant any autism or ADHD question",
+      "url": "/#contact",
+      "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]
+    },
+    {
+      "name": "Helplines",
+      "short_name": "Helplines",
+      "description": "Emergency autism and mental health helplines",
+      "url": "/#contact",
+      "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Ayushman World — Home"
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": []
+}
