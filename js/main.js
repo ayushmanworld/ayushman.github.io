@@ -1244,3 +1244,79 @@ function dismissInstall(){
   if(b) b.remove();
   sessionStorage.setItem('installDismissed','1');
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// IMPACT COUNTER — animates numbers up on scroll
+// ═══════════════════════════════════════════════════════════════════════════
+function animateCounter(el) {
+  var target = parseInt(el.getAttribute('data-target'), 10);
+  var suffix = el.getAttribute('data-suffix') || '';
+  var shortVal = el.getAttribute('data-short');
+  // For very large numbers use short form
+  if (shortVal) { el.textContent = shortVal; return; }
+  var duration = 1800;
+  var start = null;
+  function step(timestamp) {
+    if (!start) start = timestamp;
+    var progress = Math.min((timestamp - start) / duration, 1);
+    var ease = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+    var current = Math.floor(ease * target);
+    el.textContent = current.toLocaleString('en-IN') + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target.toLocaleString('en-IN') + suffix;
+  }
+  requestAnimationFrame(step);
+}
+
+(function initCounters() {
+  var observed = false;
+  var counters = document.querySelectorAll('.impact-num');
+  if (!counters.length) return;
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting && !observed) {
+          observed = true;
+          counters.forEach(animateCounter);
+          io.disconnect();
+        }
+      });
+    }, { threshold: 0.3 });
+    io.observe(document.querySelector('.impact-section') || counters[0]);
+  } else {
+    counters.forEach(animateCounter);
+  }
+})();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COPY LINK
+// ═══════════════════════════════════════════════════════════════════════════
+function copyLink() {
+  var url = 'https://ayushman.world';
+  var btn = document.getElementById('copyLinkBtn');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function() {
+      if (btn) { btn.textContent = '✅ Copied!'; setTimeout(function(){ btn.textContent = '🔗 Copy Link'; }, 2500); }
+    });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = url;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); if (btn) { btn.textContent = '✅ Copied!'; setTimeout(function(){ btn.textContent = '🔗 Copy Link'; }, 2500); } } catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NEWSLETTER SIGNUP
+// ═══════════════════════════════════════════════════════════════════════════
+function submitNewsletter(e) {
+  e.preventDefault();
+  var success = document.getElementById('nl-success');
+  if (success) { success.style.display = 'block'; }
+  var form = e.target;
+  if (form) form.style.display = 'none';
+}
